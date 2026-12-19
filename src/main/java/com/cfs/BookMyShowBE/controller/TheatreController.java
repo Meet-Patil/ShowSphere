@@ -1,6 +1,7 @@
 package com.cfs.BookMyShowBE.controller;
 
-import com.cfs.BookMyShowBE.entity.Theatre;
+import com.cfs.BookMyShowBE.dto.TheatreRequestDTO;
+import com.cfs.BookMyShowBE.dto.TheatreResponseDTO;
 import com.cfs.BookMyShowBE.service.TheatreService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,34 +18,32 @@ public class TheatreController {
     }
 
     @PostMapping
-    public ResponseEntity<Theatre> addTheatre(@RequestBody Theatre theatre){
-        return ResponseEntity.ok(theatreService.addTheatre(theatre));
+    public ResponseEntity<TheatreResponseDTO> addTheatre(@RequestBody TheatreRequestDTO dto){
+        return ResponseEntity.ok(theatreService.addTheatre(dto));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Theatre> getTheatreById(@PathVariable Long id){
-        return theatreService.getTheatreById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<TheatreResponseDTO> getTheatreById(@PathVariable Long id){
+        return ResponseEntity.ok(theatreService.getTheatreById(id));
     }
     @GetMapping
-    public ResponseEntity<List<Theatre>> getAllTheatres(){
+    public ResponseEntity<List<TheatreResponseDTO>> getAllTheatres(){
         return ResponseEntity.ok(theatreService.getAllTheatres());
     }
     @GetMapping("/city/{city}")
-    public ResponseEntity<List<Theatre>> getTheatresByCity(@PathVariable String city){
+    public ResponseEntity<List<TheatreResponseDTO>> getTheatresByCity(@PathVariable String city){
         return ResponseEntity.ok(theatreService.getTheatresByCity(city));
     }
     @GetMapping("/search")
-    public ResponseEntity<List<Theatre>> searchTheatresByName(
+    public ResponseEntity<List<TheatreResponseDTO>> searchTheatresByName(
             @RequestParam String name ){
         return ResponseEntity.ok(theatreService.searchTheatresByName(name));
     }
     @PutMapping("/{id}")
-    public ResponseEntity<Theatre> updateTheatre(
+    public ResponseEntity<TheatreResponseDTO> updateTheatre(
             @PathVariable Long id ,
-            @RequestBody Theatre theatre){
-        return ResponseEntity.ok(theatreService.updateTheatre(id,theatre));
+            @RequestBody TheatreRequestDTO dto){
+        return ResponseEntity.ok(theatreService.updateTheatre(id,dto));
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTheatre(@PathVariable Long id ){

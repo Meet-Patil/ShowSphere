@@ -1,58 +1,80 @@
 
 package com.cfs.BookMyShowBE.service;
 
+import com.cfs.BookMyShowBE.dto.SeatRequestDTO;
+import com.cfs.BookMyShowBE.dto.SeatResponseDTO;
+import com.cfs.BookMyShowBE.entity.Screen;
 import com.cfs.BookMyShowBE.entity.Seat;
+import com.cfs.BookMyShowBE.mapper.SeatMapper;
+import com.cfs.BookMyShowBE.repository.ScreenRepository;
 import com.cfs.BookMyShowBE.repository.SeatRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
+
 
 @Service
 public class SeatService {
 
     private final SeatRepository seatRepository;
+    private final ScreenRepository screenRepository;
 
-    public SeatService(SeatRepository seatRepository) {
+    public SeatService(SeatRepository seatRepository, ScreenRepository screenRepository) {
         this.seatRepository = seatRepository;
+        this.screenRepository = screenRepository;
     }
 
+
+
     // 1. Add Seat
-    public Seat addSeat(Seat seat) {
-        return seatRepository.save(seat);
+    public SeatResponseDTO addSeat(SeatRequestDTO dto) {
+        Seat seat= SeatMapper.toEntity(dto);
+        Screen screen=screenRepository.findById(dto.getScreenId())
+                .orElseThrow(()->new RuntimeException("Screen Not Found"));
+        seat.setScreen(screen);
+        Seat saveSeat= seatRepository.save(seat);
+        return SeatMapper.toResponseDTO(saveSeat);
     }
 
     // 2. Get Seat By ID
-    public Optional<Seat> getSeatById(Long id) {
-        return seatRepository.findById(id);
+    public SeatResponseDTO getSeatById(Long id) {
+        Seat seat= seatRepository.findById(id)
+                .orElseThrow(()->new RuntimeException("Seat Not Found"));
+        return SeatMapper.toResponseDTO(seat);
     }
 
     // 3. Get All Seats
-    public List<Seat> getAllSeats() {
-        return seatRepository.findAll();
+    public List<SeatResponseDTO> getAllSeats() {
+        return seatRepository.findAll().stream()
+                .map(SeatMapper::toResponseDTO).toList();
     }
 
     // 4. Get Seats By Screen ID
-    public List<Seat> getSeatsByScreenId(Long screenId) {
-        return seatRepository.findByScreenId(screenId);
+    public List<SeatResponseDTO> getSeatsByScreenId(Long screenId) {
+        return seatRepository.findByScreenId(screenId).stream()
+                .map(SeatMapper::toResponseDTO).toList();
     }
 
     // 5. Get Seats By Type
-    public List<Seat> getSeatsByType(String seatType) {
-        return seatRepository.findBySeatTypeIgnoreCase(seatType);
+    public List<SeatResponseDTO> getSeatsByType(String seatType) {
+        return seatRepository.findBySeatTypeIgnoreCase(seatType).stream()
+                .map(SeatMapper::toResponseDTO).toList();
     }
 
     // 6. Update Seat
-    public Seat updateSeat(Long id, Seat updatedSeat) {
+    public SeatResponseDTO updateSeat(Long id, SeatRequestDTO dto) {
         Seat existingSeat = seatRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Seat not found"));
+        Screen screen = screenRepository.findById(dto.getScreenId())
+                .orElseThrow(() -> new RuntimeException("Screen not found"));
 
-        existingSeat.setSeatNumber(updatedSeat.getSeatNumber());
-        existingSeat.setSeatType(updatedSeat.getSeatType());
-        existingSeat.setPrice(updatedSeat.getPrice());
-        existingSeat.setScreen(updatedSeat.getScreen());
+        existingSeat.setSeatNumber(dto.getSeatNumber());
+        existingSeat.setSeatType(dto.getSeatType());
+        existingSeat.setPrice(dto.getPrice());
+        existingSeat.setScreen(screen);
 
-        return seatRepository.save(existingSeat);
+       Seat seat=seatRepository.save(existingSeat);
+       return SeatMapper.toResponseDTO(seat);
     }
 
     // 7. Delete Seat

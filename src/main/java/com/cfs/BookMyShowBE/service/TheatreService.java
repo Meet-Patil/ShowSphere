@@ -1,6 +1,9 @@
 package com.cfs.BookMyShowBE.service;
 
+import com.cfs.BookMyShowBE.dto.TheatreRequestDTO;
+import com.cfs.BookMyShowBE.dto.TheatreResponseDTO;
 import com.cfs.BookMyShowBE.entity.Theatre;
+import com.cfs.BookMyShowBE.mapper.TheatreMapper;
 import com.cfs.BookMyShowBE.repository.TheatreRepository;
 import org.springframework.stereotype.Service;
 
@@ -17,27 +20,31 @@ public class TheatreService {
     }
 
     //1.Add Theatre
-    public Theatre addTheatre(Theatre theatre){
-        return theatreRepository.save(theatre);
+    public TheatreResponseDTO addTheatre(TheatreRequestDTO dto){
+        Theatre theatre = TheatreMapper.toEntity(dto);
+        Theatre savedTheatre= theatreRepository.save(theatre);
+        return TheatreMapper.toResponseDTO(savedTheatre);
     }
     //2.Get Theatre by ID
-    public Optional<Theatre> getTheatreById(Long id){
-        return theatreRepository.findById(id);
+    public  TheatreResponseDTO getTheatreById(Long id){
+        Theatre theatre=theatreRepository.findById(id)
+                .orElseThrow(()->new RuntimeException("Theatre not found "));
+        return TheatreMapper.toResponseDTO(theatre);
     }
     //3.Get All Theatres
-    public List<Theatre> getAllTheatres(){
-        return theatreRepository.findAll();
+    public List<TheatreResponseDTO> getAllTheatres(){
+        return theatreRepository.findAll().stream().map(TheatreMapper::toResponseDTO).toList();
     }
     //4.Get Theatres By City
-    public  List<Theatre> getTheatresByCity(String city){
-        return theatreRepository.findByCityIgnoreCase(city);
+    public  List<TheatreResponseDTO> getTheatresByCity(String city){
+        return theatreRepository.findByCityIgnoreCase(city).stream().map(TheatreMapper::toResponseDTO).toList();
     }
     //5.Search Theatre By Name
-    public List<Theatre> searchTheatresByName(String name){
-        return theatreRepository.findByNameContainingIgnoreCase(name);
+    public List<TheatreResponseDTO> searchTheatresByName(String name){
+        return theatreRepository.findByNameContainingIgnoreCase(name).stream().map(TheatreMapper::toResponseDTO).toList();
     }
     // 6. Update Theatre
-    public Theatre updateTheatre(Long id, Theatre updatedTheatre) {
+    public TheatreResponseDTO updateTheatre(Long id, TheatreRequestDTO updatedTheatre) {
         Theatre existingTheatre = theatreRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Theatre not found"));
 
@@ -47,7 +54,8 @@ public class TheatreService {
         existingTheatre.setState(updatedTheatre.getState());
         existingTheatre.setPincode(updatedTheatre.getPincode());
 
-        return theatreRepository.save(existingTheatre);
+        Theatre updateTheatre= theatreRepository.save(existingTheatre);
+        return TheatreMapper.toResponseDTO(updateTheatre);
     }
 
     // 7. Delete Theatre

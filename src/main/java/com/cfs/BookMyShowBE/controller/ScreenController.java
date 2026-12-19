@@ -1,6 +1,8 @@
 
 package com.cfs.BookMyShowBE.controller;
 
+import com.cfs.BookMyShowBE.dto.ScreenRequestDTO;
+import com.cfs.BookMyShowBE.dto.ScreenResponseDTO;
 import com.cfs.BookMyShowBE.entity.Screen;
 import com.cfs.BookMyShowBE.service.ScreenService;
 import org.springframework.http.ResponseEntity;
@@ -19,32 +21,30 @@ public class ScreenController {
     }
 
     @PostMapping
-    public ResponseEntity<Screen> addScreen(@RequestBody Screen screen) {
+    public ResponseEntity<ScreenResponseDTO> addScreen(@RequestBody ScreenRequestDTO screen) {
         return ResponseEntity.ok(screenService.addScreen(screen));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Screen> getScreenById(@PathVariable Long id) {
-        return screenService.getScreenById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<ScreenResponseDTO> getScreenById(@PathVariable Long id) {
+        return  ResponseEntity.ok(screenService.getScreenById(id)) ;
     }
 
     @GetMapping
-    public ResponseEntity<List<Screen>> getAllScreens() {
+    public ResponseEntity<List<ScreenResponseDTO>> getAllScreens() {
         return ResponseEntity.ok(screenService.getAllScreens());
     }
 
     @GetMapping("/theatre/{theatreId}")
-    public ResponseEntity<List<Screen>> getScreensByTheatreId(
+    public ResponseEntity<List<ScreenResponseDTO>> getScreensByTheatreId(
             @PathVariable Long theatreId) {
         return ResponseEntity.ok(screenService.getScreensByTheatreId(theatreId));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Screen> updateScreen(
+    public ResponseEntity<ScreenResponseDTO> updateScreen(
             @PathVariable Long id,
-            @RequestBody Screen screen) {
+            @RequestBody ScreenRequestDTO screen) {
         return ResponseEntity.ok(screenService.updateScreen(id, screen));
     }
 

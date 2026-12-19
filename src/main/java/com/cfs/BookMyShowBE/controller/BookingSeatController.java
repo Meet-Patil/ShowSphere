@@ -1,7 +1,8 @@
 
 package com.cfs.BookMyShowBE.controller;
 
-import com.cfs.BookMyShowBE.entity.BookingSeat;
+import com.cfs.BookMyShowBE.dto.BookingSeatRequestDTO;
+import com.cfs.BookMyShowBE.dto.BookingSeatResponseDTO;
 import com.cfs.BookMyShowBE.service.BookingSeatService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,42 +20,40 @@ public class BookingSeatController {
     }
 
     @PostMapping
-    public ResponseEntity<BookingSeat> addBookingSeat(
-            @RequestBody BookingSeat bookingSeat) {
+    public ResponseEntity<BookingSeatResponseDTO> addBookingSeat(
+            @RequestBody BookingSeatRequestDTO bookingSeat) {
         return ResponseEntity.ok(service.addBookingSeat(bookingSeat));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<BookingSeat> getBookingSeatById(
+    public ResponseEntity<BookingSeatResponseDTO> getBookingSeatById(
             @PathVariable Long id) {
-        return service.getBookingSeatById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        return ResponseEntity.ok(service.getBookingSeatById(id));
     }
 
     @GetMapping
-    public ResponseEntity<List<BookingSeat>> getAllBookingSeats() {
+    public ResponseEntity<List<BookingSeatResponseDTO>> getAllBookingSeats() {
         return ResponseEntity.ok(service.getAllBookingSeats());
     }
 
     @GetMapping("/booking/{bookingId}")
-    public ResponseEntity<List<BookingSeat>> getBookingSeatsByBookingId(
+    public ResponseEntity<List<BookingSeatResponseDTO>> getBookingSeatsByBookingId(
             @PathVariable Long bookingId) {
         return ResponseEntity.ok(
                 service.getBookingSeatsByBookingId(bookingId));
     }
 
     @GetMapping("/seat/{seatId}")
-    public ResponseEntity<List<BookingSeat>> getBookingSeatsBySeatId(
+    public ResponseEntity<List<BookingSeatResponseDTO>> getBookingSeatsBySeatId(
             @PathVariable Long seatId) {
         return ResponseEntity.ok(
                 service.getBookingSeatsBySeatId(seatId));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<BookingSeat> updateBookingSeat(
+    public ResponseEntity<BookingSeatResponseDTO> updateBookingSeat(
             @PathVariable Long id,
-            @RequestBody BookingSeat bookingSeat) {
+            @RequestBody BookingSeatRequestDTO bookingSeat) {
         return ResponseEntity.ok(
                 service.updateBookingSeat(id, bookingSeat));
     }

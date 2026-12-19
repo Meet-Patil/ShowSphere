@@ -1,6 +1,8 @@
 package com.cfs.BookMyShowBE.controller;
 
-import com.cfs.BookMyShowBE.entity.Show;
+import com.cfs.BookMyShowBE.dto.ShowRequestDTO;
+import com.cfs.BookMyShowBE.dto.ShowResponseDTO;
+
 import com.cfs.BookMyShowBE.service.ShowService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,36 +20,34 @@ public class ShowController {
     }
 
     @PostMapping
-    public ResponseEntity<Show> addShow(@RequestBody Show show) {
+    public ResponseEntity<ShowResponseDTO> addShow(@RequestBody ShowRequestDTO show) {
         return ResponseEntity.ok(showService.addShow(show));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Show> getShowById(@PathVariable Long id) {
-        return showService.getShowById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<ShowResponseDTO> getShowById(@PathVariable Long id) {
+        return ResponseEntity.ok(showService.getShowById(id));
     }
 
     @GetMapping
-    public ResponseEntity<List<Show>> getAllShows() {
+    public ResponseEntity<List<ShowResponseDTO>> getAllShows() {
         return ResponseEntity.ok(showService.getAllShows());
     }
 
     @GetMapping("/movie/{movieId}")
-    public ResponseEntity<List<Show>> getShowsByMovieId(
+    public ResponseEntity<List<ShowResponseDTO>> getShowsByMovieId(
             @PathVariable Long movieId) {
         return ResponseEntity.ok(showService.getShowsByMovieId(movieId));
     }
 
     @GetMapping("/screen/{screenId}")
-    public ResponseEntity<List<Show>> getShowsByScreenId(
+    public ResponseEntity<List<ShowResponseDTO>> getShowsByScreenId(
             @PathVariable Long screenId) {
         return ResponseEntity.ok(showService.getShowsByScreenId(screenId));
     }
 
     @GetMapping("/movie/{movieId}/screen/{screenId}")
-    public ResponseEntity<List<Show>> getShowsByMovieAndScreen(
+    public ResponseEntity<List<ShowResponseDTO>> getShowsByMovieAndScreen(
             @PathVariable Long movieId,
             @PathVariable Long screenId) {
         return ResponseEntity.ok(
@@ -55,9 +55,9 @@ public class ShowController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Show> updateShow(
+    public ResponseEntity<ShowResponseDTO> updateShow(
             @PathVariable Long id,
-            @RequestBody Show show) {
+            @RequestBody ShowRequestDTO show) {
         return ResponseEntity.ok(showService.updateShow(id, show));
     }
 

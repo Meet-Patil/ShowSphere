@@ -1,5 +1,7 @@
 package com.cfs.BookMyShowBE.controller;
 
+import com.cfs.BookMyShowBE.dto.BookingRequestDTO;
+import com.cfs.BookMyShowBE.dto.BookingResponseDTO;
 import com.cfs.BookMyShowBE.entity.Booking;
 import com.cfs.BookMyShowBE.service.BookingService;
 import org.springframework.http.ResponseEntity;
@@ -16,32 +18,31 @@ public class BookingController {
         this.service = service;
     }
     @PostMapping
-    public ResponseEntity<Booking> createBooking(@RequestBody Booking booking){
+    public ResponseEntity<BookingResponseDTO> createBooking(@RequestBody BookingRequestDTO booking){
         return ResponseEntity.ok(service.createBooking(booking));
     }
     @GetMapping("/{id}")
-    public ResponseEntity<Booking> getBookingById(@PathVariable Long id){
-        return service.getBookingById(id).map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<BookingResponseDTO> getBookingById(@PathVariable Long id){
+        return  ResponseEntity.ok(service.getBookingById(id));
     }
     @GetMapping
-    public ResponseEntity<List<Booking>> getAllBookings(){
+    public ResponseEntity<List<BookingResponseDTO>> getAllBookings(){
         return ResponseEntity.ok(service.getAllBookings());
     }
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<Booking>> getBookingsByUserId(
+    public ResponseEntity<List<BookingResponseDTO>> getBookingsByUserId(
             @PathVariable Long userId
     ){
         return ResponseEntity.ok(service.getBookingsByUserId(userId));
     }
     @GetMapping("/status/{status}")
-    public ResponseEntity<List<Booking>> getBookingsByStatus(@PathVariable String status){
+    public ResponseEntity<List<BookingResponseDTO>> getBookingsByStatus(@PathVariable String status){
         return ResponseEntity.ok(service.getBookingsByStatus(status));
     }
     @PutMapping("/{id}")
-    public ResponseEntity<Booking> updateBooking(
+    public ResponseEntity<BookingResponseDTO> updateBooking(
             @PathVariable Long id,
-            @RequestBody Booking booking){
+            @RequestBody BookingRequestDTO booking){
         return ResponseEntity.ok(service.updateBooking(id, booking));
     }
     @DeleteMapping("/{id}")

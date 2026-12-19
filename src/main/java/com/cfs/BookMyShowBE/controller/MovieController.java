@@ -1,6 +1,7 @@
 package com.cfs.BookMyShowBE.controller;
 
-import com.cfs.BookMyShowBE.entity.Movie;
+import com.cfs.BookMyShowBE.dto.MovieRequestDTO;
+import com.cfs.BookMyShowBE.dto.MovieResponseDTO;
 import com.cfs.BookMyShowBE.service.MovieService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,51 +20,49 @@ public class MovieController {
 
     // 1. Add Movie
     @PostMapping
-    public ResponseEntity<Movie> addMovie(@RequestBody Movie movie) {
+    public ResponseEntity<MovieResponseDTO> addMovie(@RequestBody MovieRequestDTO movie) {
         return ResponseEntity.ok(movieService.addMovie(movie));
     }
 
     // 2. Get Movie By ID
     @GetMapping("/{id}")
-    public ResponseEntity<Movie> getMovieById(@PathVariable Long id) {
-        return movieService.getMovieById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<MovieResponseDTO> getMovieById(@PathVariable Long id) {
+        return ResponseEntity.ok(movieService.getMovieById(id));
     }
 
     // 3. Get All Movies
     @GetMapping
-    public ResponseEntity<List<Movie>> getAllMovies() {
+    public ResponseEntity<List<MovieResponseDTO>> getAllMovies() {
         return ResponseEntity.ok(movieService.getAllMovies());
     }
 
     // 4. Search Movies By Title
     @GetMapping("/search")
-    public ResponseEntity<List<Movie>> searchMoviesByTitle(
+    public ResponseEntity<List<MovieResponseDTO>> searchMoviesByTitle(
             @RequestParam String title) {
         return ResponseEntity.ok(movieService.searchMovieByTitle(title));
     }
 
     // 5. Get Movies By Genre
     @GetMapping("/genre/{genre}")
-    public ResponseEntity<List<Movie>> getMoviesByGenre(
+    public ResponseEntity<List<MovieResponseDTO>> getMoviesByGenre(
             @PathVariable String genre) {
         return ResponseEntity.ok(movieService.getMoviesByGenre(genre));
     }
 
     // 6. Get Movies By Language
     @GetMapping("/language/{language}")
-    public ResponseEntity<List<Movie>> getMoviesByLanguage(
+    public ResponseEntity<List<MovieResponseDTO>> getMoviesByLanguage(
             @PathVariable String language) {
         return ResponseEntity.ok(movieService.getMoviesByLanguage(language));
     }
 
     // 7. Update Movie
     @PutMapping("/{id}")
-    public ResponseEntity<Movie> updateMovie(
+    public ResponseEntity<MovieResponseDTO> updateMovie(
             @PathVariable Long id,
-            @RequestBody Movie movie) {
-        return ResponseEntity.ok(movieService.updateMovie(id, movie));
+            @RequestBody MovieRequestDTO dto) {
+        return ResponseEntity.ok(movieService.updateMovie(id, dto));
     }
 
     // 8. Delete Movie

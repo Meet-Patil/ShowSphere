@@ -1,5 +1,7 @@
 package com.cfs.BookMyShowBE.controller;
 
+import com.cfs.BookMyShowBE.dto.UserRequestDTO;
+import com.cfs.BookMyShowBE.dto.UserResponseDTO;
 import com.cfs.BookMyShowBE.entity.User;
 import com.cfs.BookMyShowBE.service.UserService;
 
@@ -20,7 +22,7 @@ public class UserController {
 
     //1.Resister User
     @PostMapping
-    public ResponseEntity<User> registerUser(@RequestBody User user){
+    public ResponseEntity<UserResponseDTO> registerUser(@RequestBody UserRequestDTO user){
         return ResponseEntity.ok(userService.registerUser(user));
     }
 

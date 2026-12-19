@@ -1,6 +1,9 @@
 package com.cfs.BookMyShowBE.service;
 
+import com.cfs.BookMyShowBE.dto.UserRequestDTO;
+import com.cfs.BookMyShowBE.dto.UserResponseDTO;
 import com.cfs.BookMyShowBE.entity.User;
+import com.cfs.BookMyShowBE.mapper.UserMapper;
 import com.cfs.BookMyShowBE.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
@@ -16,9 +19,11 @@ public class UserService {
     }
 
     //1.Resister User
-    public User registerUser(User user) {
-        return userRepository.save(user);
-    }
+   public UserResponseDTO  registerUser(UserRequestDTO dto){
+        User user= UserMapper.toEntity(dto);
+        User savedUser=userRepository.save(user);
+        return UserMapper.toResponseDTO(savedUser);
+   }
 
     // find user by id
     public Optional<User> getUserById(Long id){

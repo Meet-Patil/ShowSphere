@@ -1,6 +1,8 @@
 package com.cfs.BookMyShowBE.controller;
 
-import com.cfs.BookMyShowBE.entity.Seat;
+import com.cfs.BookMyShowBE.dto.SeatRequestDTO;
+import com.cfs.BookMyShowBE.dto.SeatResponseDTO;
+
 import com.cfs.BookMyShowBE.service.SeatService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,34 +19,33 @@ public class SeatController {
     }
 
     @PostMapping
-    public ResponseEntity<Seat> addSeat(@RequestBody Seat seat){
+    public ResponseEntity<SeatResponseDTO> addSeat(@RequestBody SeatRequestDTO seat){
         return ResponseEntity.ok(seatService.addSeat(seat));
     }
     @GetMapping("/{id}")
-    public ResponseEntity<Seat> getSeatById(@PathVariable Long id){
-        return seatService.getSeatById(id).map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<SeatResponseDTO> getSeatById(@PathVariable Long id){
+        return ResponseEntity.ok(seatService.getSeatById(id));
     }
     @GetMapping
-    public ResponseEntity<List<Seat>> getAllSeats(){
+    public ResponseEntity<List<SeatResponseDTO>> getAllSeats(){
         return ResponseEntity.ok(seatService.getAllSeats());
     }
     @GetMapping("/screen/{screenId}")
-    public ResponseEntity<List<Seat>> getSeatsByScreenId(
+    public ResponseEntity<List<SeatResponseDTO>> getSeatsByScreenId(
             @PathVariable Long screenId ){
         return ResponseEntity.ok(seatService.getSeatsByScreenId(screenId));
     }
 
     @GetMapping("/type/{seatType}")
-    public ResponseEntity<List<Seat>> getSeatsByType(
+    public ResponseEntity<List<SeatResponseDTO>> getSeatsByType(
             @PathVariable String seatType) {
         return ResponseEntity.ok(seatService.getSeatsByType(seatType));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Seat> updateSeat(
+    public ResponseEntity<SeatResponseDTO> updateSeat(
             @PathVariable Long id,
-            @RequestBody Seat seat) {
+            @RequestBody SeatRequestDTO seat) {
         return ResponseEntity.ok(seatService.updateSeat(id, seat));
     }
 

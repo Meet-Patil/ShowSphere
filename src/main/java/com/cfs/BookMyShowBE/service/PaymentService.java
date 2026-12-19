@@ -1,64 +1,89 @@
 
 package com.cfs.BookMyShowBE.service;
 
+import com.cfs.BookMyShowBE.entity.Booking;
 import com.cfs.BookMyShowBE.entity.Payment;
+import com.cfs.BookMyShowBE.repository.BookingRepository;
 import com.cfs.BookMyShowBE.repository.PaymentRepository;
 import org.springframework.stereotype.Service;
+import com.cfs.BookMyShowBE.dto.PaymentRequestDTO;
+import com.cfs.BookMyShowBE.dto.PaymentResponseDTO;
+import com.cfs.BookMyShowBE.mapper.PaymentMapper;
 
 import java.util.List;
-import java.util.Optional;
+
 
     @Service
     public class PaymentService {
 
         private final PaymentRepository paymentRepository;
+        private final BookingRepository bookingRepository;
 
-        public PaymentService(PaymentRepository paymentRepository) {
+        public PaymentService(PaymentRepository paymentRepository, BookingRepository bookingRepository) {
             this.paymentRepository = paymentRepository;
+            this.bookingRepository = bookingRepository;
         }
 
         // 1. Create Payment
-        public Payment createPayment(Payment payment) {
-            return paymentRepository.save(payment);
+        public PaymentResponseDTO createPayment(PaymentRequestDTO dto) {
+
+            Booking booking= bookingRepository.findById(dto.getBookingId())
+                    .orElseThrow(()->new RuntimeException("Booking not found "));
+
+            Payment payment = PaymentMapper.toEntity(dto);
+
+            payment.setBooking(booking);
+            payment.setAmount(booking.getTotalAmount());
+            payment.setPaymentStatus("PENDING");
+
+            Payment savedPayment = paymentRepository.save(payment);
+
+            return PaymentMapper.toResponseDTO(savedPayment);
         }
 
         // 2. Get Payment By ID
-        public Optional<Payment> getPaymentById(Long id) {
-            return paymentRepository.findById(id);
+        public PaymentResponseDTO getPaymentById(Long id) {
+            Payment payment= paymentRepository.findById(id)
+                    .orElseThrow(()->new RuntimeException("Payment not found "));
+            return PaymentMapper.toResponseDTO(payment);
         }
 
         // 3. Get All Payments
-        public List<Payment> getAllPayments() {
-            return paymentRepository.findAll();
+        public List<PaymentResponseDTO> getAllPayments() {
+            return paymentRepository.findAll()
+                    .stream().map(PaymentMapper::toResponseDTO).toList();
         }
 
         // 4. Get Payment By Booking ID
-        public Optional<Payment> getPaymentByBookingId(Long bookingId) {
-            return paymentRepository.findByBookingId(bookingId);
+        public PaymentResponseDTO getPaymentByBookingId(Long bookingId) {
+            Payment payment= paymentRepository.findByBookingId(bookingId)
+                    .orElseThrow(()->new RuntimeException("Payment not found"));
+            return PaymentMapper.toResponseDTO(payment);
         }
 
         // 5. Get Payments By Status
-        public List<Payment> getPaymentsByStatus(String paymentStatus) {
-            return paymentRepository.findByPaymentStatusIgnoreCase((paymentStatus));
+        public List<PaymentResponseDTO> getPaymentsByStatus(String paymentStatus) {
+            return paymentRepository.findByPaymentStatusIgnoreCase((paymentStatus))
+                    .stream().map(PaymentMapper::toResponseDTO).toList();
         }
 
         // 6. Get Payment By Transaction ID
-        public Optional<Payment> getPaymentByTransactionId(String transactionId) {
-            return paymentRepository.findByTransactionId(transactionId);
+        public PaymentResponseDTO  getPaymentByTransactionId(String transactionId) {
+            Payment payment= paymentRepository.findByTransactionId(transactionId)
+                    .orElseThrow(()->new RuntimeException("Payment not Found"));
+            return PaymentMapper.toResponseDTO(payment);
         }
 
         // 7. Update Payment
-        public Payment updatePayment(Long id, Payment updatedPayment) {
+        public PaymentResponseDTO updatePayment(Long id, PaymentRequestDTO dto) {
             Payment existingPayment = paymentRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Payment not found"));
 
-            existingPayment.setBooking(updatedPayment.getBooking());
-            existingPayment.setAmount(updatedPayment.getAmount());
-            existingPayment.setPaymentMethod(updatedPayment.getPaymentMethod());
-            existingPayment.setPaymentStatus(updatedPayment.getPaymentStatus());
-            existingPayment.setTransactionId(updatedPayment.getTransactionId());
+            existingPayment.setPaymentMethod(dto.getPaymentMethod());
 
-            return paymentRepository.save(existingPayment);
+            Payment updatedPayment = paymentRepository.save(existingPayment);
+
+            return PaymentMapper.toResponseDTO(updatedPayment);
         }
 
         // 8. Delete Payment
