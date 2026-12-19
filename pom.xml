@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.cfs</groupId>
-	<artifactId>BookMyShowBE</artifactId>
+	<artifactId>showsphere-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<name>ShowSphere</name>
+	<description>ShowSphere - Movie Discovery and Ticket Booking Platform</description>
 	<url/>
 	<licenses>
 		<license/>
