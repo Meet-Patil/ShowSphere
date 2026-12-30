@@ -1,12 +1,31 @@
 
 package com.showsphere.backend.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
 public class TheatreRequestDTO {
 
+    @NotBlank
+    @Size(max = 150)
     private String name;
+
+    @NotBlank
+    @Size(max = 225)
     private String address;
+
+    @NotBlank
+    @Size(max = 100)
     private String city;
+
+    @NotBlank
+    @Size(max = 100)
     private String state;
+
+    @NotBlank
+    @Pattern(regexp = "^[0-9]{6}$")
     private String pincode;
 
     public TheatreRequestDTO() {

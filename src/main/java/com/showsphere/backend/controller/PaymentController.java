@@ -3,6 +3,7 @@ package com.showsphere.backend.controller;
 import com.showsphere.backend.dto.PaymentRequestDTO;
 import com.showsphere.backend.dto.PaymentResponseDTO;
 import com.showsphere.backend.service.PaymentService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -18,7 +19,7 @@ public class PaymentController {
     }
 
     @PostMapping
-    public ResponseEntity<PaymentResponseDTO> createPayment(@RequestBody PaymentRequestDTO payment) {
+    public ResponseEntity<PaymentResponseDTO> createPayment(@Valid @RequestBody PaymentRequestDTO payment) {
         return ResponseEntity.ok(paymentService.createPayment(payment));
     }
 
@@ -52,7 +53,7 @@ public class PaymentController {
     @PutMapping("/{id}")
     public ResponseEntity<PaymentResponseDTO> updatePayment(
             @PathVariable Long id,
-            @RequestBody PaymentRequestDTO payment) {
+            @Valid @RequestBody PaymentRequestDTO payment) {
         return ResponseEntity.ok(paymentService.updatePayment(id, payment));
     }
 

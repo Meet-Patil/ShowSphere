@@ -5,6 +5,7 @@ import com.showsphere.backend.dto.UserResponseDTO;
 import com.showsphere.backend.entity.User;
 import com.showsphere.backend.service.UserService;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,7 +23,7 @@ public class UserController {
 
     //1.Resister User
     @PostMapping
-    public ResponseEntity<UserResponseDTO> registerUser(@RequestBody UserRequestDTO user){
+    public ResponseEntity<UserResponseDTO> registerUser(@Valid  @RequestBody UserRequestDTO user){
         return ResponseEntity.ok(userService.registerUser(user));
     }
 
@@ -50,7 +51,7 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<User> updateUser(
             @PathVariable Long id,
-            @RequestBody User user){
+            @Valid @RequestBody User user){
         return ResponseEntity.ok(userService.updateUser(id, user));
     }
     //6.Delete User

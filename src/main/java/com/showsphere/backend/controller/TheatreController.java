@@ -3,6 +3,7 @@ package com.showsphere.backend.controller;
 import com.showsphere.backend.dto.TheatreRequestDTO;
 import com.showsphere.backend.dto.TheatreResponseDTO;
 import com.showsphere.backend.service.TheatreService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,7 +19,7 @@ public class TheatreController {
     }
 
     @PostMapping
-    public ResponseEntity<TheatreResponseDTO> addTheatre(@RequestBody TheatreRequestDTO dto){
+    public ResponseEntity<TheatreResponseDTO> addTheatre(@Valid  @RequestBody TheatreRequestDTO dto){
         return ResponseEntity.ok(theatreService.addTheatre(dto));
     }
 
@@ -42,7 +43,7 @@ public class TheatreController {
     @PutMapping("/{id}")
     public ResponseEntity<TheatreResponseDTO> updateTheatre(
             @PathVariable Long id ,
-            @RequestBody TheatreRequestDTO dto){
+            @Valid @RequestBody TheatreRequestDTO dto){
         return ResponseEntity.ok(theatreService.updateTheatre(id,dto));
     }
     @DeleteMapping("/{id}")

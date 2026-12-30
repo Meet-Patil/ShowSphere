@@ -3,6 +3,7 @@ package com.showsphere.backend.service;
 import com.showsphere.backend.dto.MovieRequestDTO;
 import com.showsphere.backend.dto.MovieResponseDTO;
 import com.showsphere.backend.entity.Movie;
+import com.showsphere.backend.exception.ResourceNotFoundException;
 import com.showsphere.backend.mapper.MovieMapper;
 import com.showsphere.backend.repository.MovieRepository;
 
@@ -24,10 +25,13 @@ public class MovieService {
         return MovieMapper.toResponseDTO(savedMovie);
     }
     //2.Get movie by ID
-    public MovieResponseDTO getMovieById(Long id){
-        Movie movie= movieRepository.findById(id).
-                orElseThrow(()->new RuntimeException("Movie not found"));
-        return  MovieMapper.toResponseDTO(movie);
+    public MovieResponseDTO getMovieById(Long id) {
+
+        Movie movie = movieRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Movie not found with id: " + id));
+
+        return MovieMapper.toResponseDTO(movie);
     }
     //3.Get All movies
     public List<MovieResponseDTO> getAllMovies(){
@@ -51,8 +55,11 @@ public class MovieService {
     }
 
     //7.update movie
-    public MovieResponseDTO updateMovie(Long id , MovieRequestDTO updatedMovie){
-        Movie existingMovie = movieRepository.findById(id).orElseThrow(()->new RuntimeException("Movie not found"));
+    public MovieResponseDTO updateMovie(Long id, MovieRequestDTO updatedMovie) {
+
+        Movie existingMovie = movieRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Movie not found with id: " + id));
 
         existingMovie.setTitle(updatedMovie.getTitle());
         existingMovie.setDescription(updatedMovie.getDescription());
@@ -62,14 +69,17 @@ public class MovieService {
         existingMovie.setReleaseDate(updatedMovie.getReleaseDate());
         existingMovie.setPosterUrl(updatedMovie.getPosterUrl());
 
-        Movie udatedMovie=movieRepository.save(existingMovie);
+        Movie savedMovie = movieRepository.save(existingMovie);
 
-        return MovieMapper.toResponseDTO(udatedMovie);
+        return MovieMapper.toResponseDTO(savedMovie);
     }
     //8.Delete movie
-    public void deleteMovie(Long id){
-        Movie movie= movieRepository.findById(id)
-                .orElseThrow(()->new RuntimeException("Movie not found"));
+    public void deleteMovie(Long id) {
+
+        Movie movie = movieRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Movie not found with id: " + id));
+
         movieRepository.delete(movie);
     }
 }

@@ -5,6 +5,7 @@ import com.showsphere.backend.dto.BookingSeatResponseDTO;
 import com.showsphere.backend.entity.Booking;
 import com.showsphere.backend.entity.BookingSeat;
 import com.showsphere.backend.entity.Seat;
+import com.showsphere.backend.exception.ResourceNotFoundException;
 import com.showsphere.backend.mapper.BookingSeatMapper;
 import com.showsphere.backend.repository.BookingRepository;
 import com.showsphere.backend.repository.BookingSeatRepository;
@@ -30,14 +31,17 @@ public class BookingSeatService {
 
     //1.Add BookingSeat
     public BookingSeatResponseDTO addBookingSeat(BookingSeatRequestDTO dto) {
-        BookingSeat bookingSeat = BookingSeatMapper.toEntity(dto);
-
         Booking booking = bookingRepository.findById(dto.getBookingId())
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Booking not found with id: " + dto.getBookingId()));
 
         Seat seat = seatRepository.findById(dto.getSeatId())
-                .orElseThrow(() -> new RuntimeException("Seat not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Seat not found with id: " + dto.getSeatId()));
 
+        BookingSeat bookingSeat = BookingSeatMapper.toEntity(dto);
         bookingSeat.setBooking(booking);
         bookingSeat.setSeat(seat);
 
@@ -48,7 +52,9 @@ public class BookingSeatService {
     //2.Get Booking Seat BY ID
     public BookingSeatResponseDTO getBookingSeatById(Long id) {
         BookingSeat bookingSeat = bookingSeatRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Booking seat not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Booking seat not found with id: " + id));
 
         return BookingSeatMapper.toResponseDTO(bookingSeat);
     }
@@ -77,13 +83,19 @@ public class BookingSeatService {
     //6. Update Booking Seat
     public BookingSeatResponseDTO updateBookingSeat(Long id, BookingSeatRequestDTO dto) {
         BookingSeat existingBookingSeat = bookingSeatRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Booking seat not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Booking seat not found with id: " + id));
 
         Booking booking = bookingRepository.findById(dto.getBookingId())
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Booking not found with id: " + dto.getBookingId()));
 
         Seat seat = seatRepository.findById(dto.getSeatId())
-                .orElseThrow(() -> new RuntimeException("Seat not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Seat not found with id: " + dto.getSeatId()));
 
         existingBookingSeat.setBooking(booking);
         existingBookingSeat.setSeat(seat);
@@ -92,9 +104,12 @@ public class BookingSeatService {
 
         return BookingSeatMapper.toResponseDTO(updatedBookingSeat);
     }
+
     public void deleteBookingSeat(Long id) {
         BookingSeat bookingSeat = bookingSeatRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Booking seat not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Booking seat not found with id: " + id));
 
         bookingSeatRepository.delete(bookingSeat);
     }

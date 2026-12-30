@@ -4,7 +4,7 @@
 	import org.springframework.boot.test.context.SpringBootTest;
 
 	@SpringBootTest
-	class BookMyShowBeApplicationTests {
+	class ShowSphereApplicationTests {
 
 		@Test
 		void contextLoads() {

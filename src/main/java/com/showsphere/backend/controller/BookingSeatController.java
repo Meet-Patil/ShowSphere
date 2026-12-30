@@ -4,6 +4,7 @@ package com.showsphere.backend.controller;
 import com.showsphere.backend.dto.BookingSeatRequestDTO;
 import com.showsphere.backend.dto.BookingSeatResponseDTO;
 import com.showsphere.backend.service.BookingSeatService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,7 +22,7 @@ public class BookingSeatController {
 
     @PostMapping
     public ResponseEntity<BookingSeatResponseDTO> addBookingSeat(
-            @RequestBody BookingSeatRequestDTO bookingSeat) {
+            @Valid  @RequestBody BookingSeatRequestDTO bookingSeat) {
         return ResponseEntity.ok(service.addBookingSeat(bookingSeat));
     }
 
@@ -53,7 +54,7 @@ public class BookingSeatController {
     @PutMapping("/{id}")
     public ResponseEntity<BookingSeatResponseDTO> updateBookingSeat(
             @PathVariable Long id,
-            @RequestBody BookingSeatRequestDTO bookingSeat) {
+            @Valid @RequestBody BookingSeatRequestDTO bookingSeat) {
         return ResponseEntity.ok(
                 service.updateBookingSeat(id, bookingSeat));
     }

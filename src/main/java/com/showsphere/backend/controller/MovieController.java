@@ -3,6 +3,7 @@ package com.showsphere.backend.controller;
 import com.showsphere.backend.dto.MovieRequestDTO;
 import com.showsphere.backend.dto.MovieResponseDTO;
 import com.showsphere.backend.service.MovieService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,7 @@ public class MovieController {
 
     // 1. Add Movie
     @PostMapping
-    public ResponseEntity<MovieResponseDTO> addMovie(@RequestBody MovieRequestDTO movie) {
+    public ResponseEntity<MovieResponseDTO> addMovie(@Valid  @RequestBody MovieRequestDTO movie) {
         return ResponseEntity.ok(movieService.addMovie(movie));
     }
 
@@ -61,7 +62,7 @@ public class MovieController {
     @PutMapping("/{id}")
     public ResponseEntity<MovieResponseDTO> updateMovie(
             @PathVariable Long id,
-            @RequestBody MovieRequestDTO dto) {
+            @Valid @RequestBody MovieRequestDTO dto) {
         return ResponseEntity.ok(movieService.updateMovie(id, dto));
     }
 

@@ -3,6 +3,7 @@ package com.showsphere.backend.service;
 
 import com.showsphere.backend.entity.Booking;
 import com.showsphere.backend.entity.Payment;
+import com.showsphere.backend.exception.ResourceNotFoundException;
 import com.showsphere.backend.repository.BookingRepository;
 import com.showsphere.backend.repository.PaymentRepository;
 import org.springframework.stereotype.Service;
@@ -27,8 +28,10 @@ import java.util.List;
         // 1. Create Payment
         public PaymentResponseDTO createPayment(PaymentRequestDTO dto) {
 
-            Booking booking= bookingRepository.findById(dto.getBookingId())
-                    .orElseThrow(()->new RuntimeException("Booking not found "));
+            Booking booking = bookingRepository.findById(dto.getBookingId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException(
+                                    "Booking not found with id: " + dto.getBookingId()));
 
             Payment payment = PaymentMapper.toEntity(dto);
 
@@ -40,11 +43,13 @@ import java.util.List;
 
             return PaymentMapper.toResponseDTO(savedPayment);
         }
-
         // 2. Get Payment By ID
         public PaymentResponseDTO getPaymentById(Long id) {
-            Payment payment= paymentRepository.findById(id)
-                    .orElseThrow(()->new RuntimeException("Payment not found "));
+            Payment payment = paymentRepository.findById(id)
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException(
+                                    "Payment not found with id: " + id));
+
             return PaymentMapper.toResponseDTO(payment);
         }
 
@@ -56,8 +61,11 @@ import java.util.List;
 
         // 4. Get Payment By Booking ID
         public PaymentResponseDTO getPaymentByBookingId(Long bookingId) {
-            Payment payment= paymentRepository.findByBookingId(bookingId)
-                    .orElseThrow(()->new RuntimeException("Payment not found"));
+            Payment payment = paymentRepository.findByBookingId(bookingId)
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException(
+                                    "Payment not found for booking id: " + bookingId));
+
             return PaymentMapper.toResponseDTO(payment);
         }
 
@@ -68,16 +76,20 @@ import java.util.List;
         }
 
         // 6. Get Payment By Transaction ID
-        public PaymentResponseDTO  getPaymentByTransactionId(String transactionId) {
-            Payment payment= paymentRepository.findByTransactionId(transactionId)
-                    .orElseThrow(()->new RuntimeException("Payment not Found"));
+        public PaymentResponseDTO getPaymentByTransactionId(String transactionId) {
+            Payment payment = paymentRepository.findByTransactionId(transactionId)
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException(
+                                    "Payment not found with transaction id: " + transactionId));
+
             return PaymentMapper.toResponseDTO(payment);
         }
-
         // 7. Update Payment
         public PaymentResponseDTO updatePayment(Long id, PaymentRequestDTO dto) {
             Payment existingPayment = paymentRepository.findById(id)
-                    .orElseThrow(() -> new RuntimeException("Payment not found"));
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException(
+                                    "Payment not found with id: " + id));
 
             existingPayment.setPaymentMethod(dto.getPaymentMethod());
 
@@ -89,7 +101,9 @@ import java.util.List;
         // 8. Delete Payment
         public void deletePayment(Long id) {
             Payment payment = paymentRepository.findById(id)
-                    .orElseThrow(() -> new RuntimeException("Payment not found"));
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException(
+                                    "Payment not found with id: " + id));
 
             paymentRepository.delete(payment);
         }

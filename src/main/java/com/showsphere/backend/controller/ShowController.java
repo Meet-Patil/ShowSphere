@@ -4,6 +4,7 @@ import com.showsphere.backend.dto.ShowRequestDTO;
 import com.showsphere.backend.dto.ShowResponseDTO;
 
 import com.showsphere.backend.service.ShowService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,7 @@ public class ShowController {
     }
 
     @PostMapping
-    public ResponseEntity<ShowResponseDTO> addShow(@RequestBody ShowRequestDTO show) {
+    public ResponseEntity<ShowResponseDTO> addShow(@Valid @RequestBody ShowRequestDTO show) {
         return ResponseEntity.ok(showService.addShow(show));
     }
 
@@ -57,7 +58,7 @@ public class ShowController {
     @PutMapping("/{id}")
     public ResponseEntity<ShowResponseDTO> updateShow(
             @PathVariable Long id,
-            @RequestBody ShowRequestDTO show) {
+            @Valid @RequestBody ShowRequestDTO show) {
         return ResponseEntity.ok(showService.updateShow(id, show));
     }
 

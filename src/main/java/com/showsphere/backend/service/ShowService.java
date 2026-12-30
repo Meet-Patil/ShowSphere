@@ -6,6 +6,8 @@ import com.showsphere.backend.dto.ShowResponseDTO;
 import com.showsphere.backend.entity.Movie;
 import com.showsphere.backend.entity.Screen;
 import com.showsphere.backend.entity.Show;
+import com.showsphere.backend.exception.BusinessException;
+import com.showsphere.backend.exception.ResourceNotFoundException;
 import com.showsphere.backend.mapper.ShowMapper;
 import com.showsphere.backend.repository.MovieRepository;
 import com.showsphere.backend.repository.ScreenRepository;
@@ -29,21 +31,34 @@ public class ShowService {
 
     // 1. Add Show
     public ShowResponseDTO addShow(ShowRequestDTO dto) {
-        Show show= ShowMapper.toEntity(dto);
-        Screen screen=screenRepository.findById(dto.getScreenId())
-                .orElseThrow(()->new RuntimeException("Screen Not Found"));
+        if (!dto.getEndTime().isAfter(dto.getStartTime())) {
+            throw new BusinessException("Show end time must be after start time");
+        }
+
+        Screen screen = screenRepository.findById(dto.getScreenId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Screen not found with id: " + dto.getScreenId()));
+
         Movie movie = movieRepository.findById(dto.getMovieId())
-                .orElseThrow(() -> new RuntimeException("Movie not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Movie not found with id: " + dto.getMovieId()));
+
+        Show show = ShowMapper.toEntity(dto);
         show.setMovie(movie);
         show.setScreen(screen);
-        Show savedShow= showRepository.save(show);
+
+        Show savedShow = showRepository.save(show);
         return ShowMapper.toResponseDTO(savedShow);
     }
 
     // 2. Get Show By ID
     public ShowResponseDTO getShowById(Long id) {
-        Show show= showRepository.findById(id)
-                .orElseThrow(()->new RuntimeException("Show not Found"));
+        Show show = showRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Show not found with id: " + id));
+
         return ShowMapper.toResponseDTO(show);
     }
 
@@ -73,13 +88,23 @@ public class ShowService {
 
     // 7. Update Show
     public ShowResponseDTO updateShow(Long id, ShowRequestDTO dto) {
+        if (!dto.getEndTime().isAfter(dto.getStartTime())) {
+            throw new BusinessException("Show end time must be after start time");
+        }
+
         Show existingShow = showRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Show not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Show not found with id: " + id));
+
         Movie movie = movieRepository.findById(dto.getMovieId())
-                .orElseThrow(() -> new RuntimeException("Movie not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Movie not found with id: " + dto.getMovieId()));
 
         Screen screen = screenRepository.findById(dto.getScreenId())
-                .orElseThrow(() -> new RuntimeException("Screen not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Screen not found with id: " + dto.getScreenId()));
 
         existingShow.setMovie(movie);
         existingShow.setScreen(screen);
@@ -87,14 +112,14 @@ public class ShowService {
         existingShow.setEndTime(dto.getEndTime());
         existingShow.setTicketPrice(dto.getTicketPrice());
 
-        Show show= showRepository.save(existingShow);
-        return ShowMapper.toResponseDTO(show);
+        Show savedShow = showRepository.save(existingShow);
+        return ShowMapper.toResponseDTO(savedShow);
     }
-
     // 8. Delete Show
     public void deleteShow(Long id) {
         Show show = showRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Show not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Show not found with id: " + id));
 
         showRepository.delete(show);
     }

@@ -5,6 +5,8 @@ import com.showsphere.backend.dto.BookingRequestDTO;
 import com.showsphere.backend.dto.BookingResponseDTO;
 import com.showsphere.backend.entity.*;
 import com.showsphere.backend.entity.*;
+import com.showsphere.backend.exception.BusinessException;
+import com.showsphere.backend.exception.ResourceNotFoundException;
 import com.showsphere.backend.mapper.BookingMapper;
 import com.showsphere.backend.repository.*;
 import com.showsphere.backend.repository.*;
@@ -44,32 +46,37 @@ public class BookingService {
     public BookingResponseDTO createBooking(BookingRequestDTO dto) {
 
         if (dto.getSeatIds() == null || dto.getSeatIds().isEmpty()) {
-            throw new RuntimeException("Please select at least one seat");
+            throw new BusinessException("Please select at least one seat");
         }
 
         if (new HashSet<>(dto.getSeatIds()).size() != dto.getSeatIds().size()) {
-            throw new RuntimeException("Duplicate seat IDs are not allowed");
+            throw new BusinessException("Duplicate seat IDs are not allowed");
         }
 
         User user = userRepository.findById(dto.getUserId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "User not found with id: " + dto.getUserId()));
 
         Show show = showRepository.findById(dto.getShowId())
-                .orElseThrow(() -> new RuntimeException("Show not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Show not found with id: " + dto.getShowId()));
 
         List<Seat> seats = seatRepository.findAllById(dto.getSeatIds());
 
         if (seats.size() != dto.getSeatIds().size()) {
-            throw new RuntimeException("One or more seats not found");
+            throw new ResourceNotFoundException("One or more seats not found");
         }
 
         for (Seat seat : seats) {
             if (!seat.getScreen().getId().equals(show.getScreen().getId())) {
-                throw new RuntimeException("Seat does not belong to this show's screen");
+                throw new BusinessException(
+                        "Seat does not belong to this show's screen");
             }
 
             if (seat.getPrice() == null) {
-                throw new RuntimeException("Seat price is missing");
+                throw new BusinessException("Seat price is missing");
             }
         }
 
@@ -81,7 +88,7 @@ public class BookingService {
                 );
 
         if (!bookedSeats.isEmpty()) {
-            throw new RuntimeException("One or more seats are already booked");
+            throw new BusinessException("One or more seats are already booked");
         }
 
         Booking booking = BookingMapper.toEntity(dto);
@@ -113,9 +120,10 @@ public class BookingService {
 
     // 2. Get Booking By ID
     public BookingResponseDTO getBookingById(Long id) {
-
         Booking booking = bookingRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Booking not found with id: " + id));
 
         return BookingMapper.toResponseDTO(booking);
     }
@@ -143,35 +151,42 @@ public class BookingService {
     public BookingResponseDTO updateBooking(Long id, BookingRequestDTO dto) {
 
         Booking existingBooking = bookingRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Booking not found with id: " + id));
 
         if (dto.getSeatIds() == null || dto.getSeatIds().isEmpty()) {
-            throw new RuntimeException("Please select at least one seat");
+            throw new BusinessException("Please select at least one seat");
         }
 
         if (new HashSet<>(dto.getSeatIds()).size() != dto.getSeatIds().size()) {
-            throw new RuntimeException("Duplicate seat IDs are not allowed");
+            throw new BusinessException("Duplicate seat IDs are not allowed");
         }
 
         User user = userRepository.findById(dto.getUserId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "User not found with id: " + dto.getUserId()));
 
         Show show = showRepository.findById(dto.getShowId())
-                .orElseThrow(() -> new RuntimeException("Show not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Show not found with id: " + dto.getShowId()));
 
         List<Seat> seats = seatRepository.findAllById(dto.getSeatIds());
 
         if (seats.size() != dto.getSeatIds().size()) {
-            throw new RuntimeException("One or more seats not found");
+            throw new ResourceNotFoundException("One or more seats not found");
         }
 
         for (Seat seat : seats) {
             if (!seat.getScreen().getId().equals(show.getScreen().getId())) {
-                throw new RuntimeException("Seat does not belong to this show's screen");
+                throw new BusinessException(
+                        "Seat does not belong to this show's screen");
             }
 
             if (seat.getPrice() == null) {
-                throw new RuntimeException("Seat price is missing");
+                throw new BusinessException("Seat price is missing");
             }
         }
 
@@ -184,7 +199,7 @@ public class BookingService {
                 );
 
         if (!bookedSeats.isEmpty()) {
-            throw new RuntimeException("One or more seats are already booked");
+            throw new BusinessException("One or more seats are already booked");
         }
 
         bookingSeatRepository.deleteAll(
@@ -218,7 +233,9 @@ public class BookingService {
     // 7. Delete Booking
     public void deleteBooking(Long id) {
         Booking booking = bookingRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Booking not found with id: " + id));
 
         bookingRepository.delete(booking);
     }

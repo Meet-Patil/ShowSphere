@@ -1,10 +1,21 @@
 
 package com.showsphere.backend.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 public class ScreenRequestDTO {
 
+    @NotBlank
     private String name;
+
+    @NotNull
+    @Positive
     private Integer totalSeats;
+
+    @NotNull
+    @Positive
     private Long theatreId;
 
     public ScreenRequestDTO() {

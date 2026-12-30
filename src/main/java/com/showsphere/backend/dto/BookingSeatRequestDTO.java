@@ -1,9 +1,17 @@
 
 package com.showsphere.backend.dto;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 public class BookingSeatRequestDTO {
 
+    @NotNull
+    @Positive
     private Long bookingId;
+
+    @NotNull
+    @Positive
     private Long seatId;
 
     public BookingSeatRequestDTO() {

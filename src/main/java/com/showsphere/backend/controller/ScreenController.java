@@ -4,6 +4,7 @@ package com.showsphere.backend.controller;
 import com.showsphere.backend.dto.ScreenRequestDTO;
 import com.showsphere.backend.dto.ScreenResponseDTO;
 import com.showsphere.backend.service.ScreenService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,7 @@ public class ScreenController {
     }
 
     @PostMapping
-    public ResponseEntity<ScreenResponseDTO> addScreen(@RequestBody ScreenRequestDTO screen) {
+    public ResponseEntity<ScreenResponseDTO> addScreen(@Valid @RequestBody ScreenRequestDTO screen) {
         return ResponseEntity.ok(screenService.addScreen(screen));
     }
 
@@ -43,7 +44,7 @@ public class ScreenController {
     @PutMapping("/{id}")
     public ResponseEntity<ScreenResponseDTO> updateScreen(
             @PathVariable Long id,
-            @RequestBody ScreenRequestDTO screen) {
+            @Valid @RequestBody ScreenRequestDTO screen) {
         return ResponseEntity.ok(screenService.updateScreen(id, screen));
     }
 

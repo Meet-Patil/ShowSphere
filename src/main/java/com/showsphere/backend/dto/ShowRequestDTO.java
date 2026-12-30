@@ -1,16 +1,34 @@
 
 package com.showsphere.backend.dto;
 
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 import java.time.LocalDateTime;
 
 public class ShowRequestDTO {
 
-    private Long movieId;
-    private Long screenId;
-    private LocalDateTime startTime;
-    private LocalDateTime endTime;
-    private Double ticketPrice;
 
+    @NotNull
+    @Positive
+    private Long movieId;
+
+    @NotNull
+    @Positive
+    private Long screenId;
+
+    @NotNull
+    @Future
+    private LocalDateTime startTime;
+
+    @NotNull
+    @Future
+    private LocalDateTime endTime;
+
+    @NotNull
+    @Positive
+    private Double ticketPrice;
     public ShowRequestDTO() {
     }
 

@@ -1,16 +1,36 @@
 
 package com.showsphere.backend.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
 import java.time.LocalDate;
 
 public class MovieRequestDTO {
 
+    @NotBlank
+    @Size(max = 150)
     private String title;
+
+    @Size(max = 2000)
     private String description;
+
+    @NotBlank
     private String language;
+
+    @NotBlank
     private String genre;
+
+    @NotNull
+    @Positive
     private Integer duration;
+
+    @NotNull
     private LocalDate releaseDate;
+
+    @Size(max = 500)
     private String posterUrl;
 
     public MovieRequestDTO() {

@@ -1,11 +1,18 @@
 
 package com.showsphere.backend.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
 public class PaymentRequestDTO {
 
+    @NotNull
+    @Positive
     private Long bookingId;
-    private String paymentMethod;
 
+    @NotBlank
+    private String paymentMethod;
     public PaymentRequestDTO() {
     }
 
